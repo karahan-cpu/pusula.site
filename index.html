@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Pusula — Denizcilik Haber Pusulası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#060a11; --ink-2:#0a1019; --surface:#0d1622; --surface-2:#111d2c;
+    --line:#1b2a3c; --line-soft:#16222f;
+    --fg:#e9f0f7; --fg-dim:#93a4b8; --fg-faint:#5e7186;
+    --signal:#f4b34a; --signal-2:#ffcf7a; --teal:#46cfc1; --teal-dim:#1f5a57; --buoy:#ff5b5b;
+    --shadow:0 18px 50px -20px rgba(0,0,0,.8); --maxw:1180px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(70,207,193,.06), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(244,179,74,.05), transparent 55%), var(--ink);
+    color:var(--fg); font-family:"Hanken Grotesk",system-ui,sans-serif; line-height:1.55;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; min-height:100vh;
+  }
+  body::before{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:linear-gradient(rgba(110,140,170,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(110,140,170,.035) 1px,transparent 1px);
+    background-size:64px 64px; mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 80%); }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--signal); color:#1a1300; }
+
+  .ticker{ position:relative; z-index:5; display:flex; border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,rgba(255,91,91,.08),transparent 40%); font-size:12.5px; overflow:hidden; }
+  .ticker__tag{ flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:8px 16px; background:var(--buoy); color:#220404;
+    font-family:"Geist Mono",monospace; font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:11px; white-space:nowrap; z-index:2; }
+  .pulse{ width:7px;height:7px;border-radius:50%;background:#220404;box-shadow:0 0 0 0 rgba(34,4,4,.6);animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 70%{box-shadow:0 0 0 7px rgba(34,4,4,0);} 100%{box-shadow:0 0 0 0 rgba(34,4,4,0);} }
+  .ticker__track{ flex:1; overflow:hidden; display:flex; align-items:center; mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
+  .ticker__move{ display:inline-flex; white-space:nowrap; animation:scroll 50s linear infinite; }
+  .ticker:hover .ticker__move{ animation-play-state:paused; }
+  .ticker__move span{ padding:8px 26px; color:var(--fg-dim); }
+  .ticker__move span::before{ content:"◆"; color:var(--signal); margin-right:24px; font-size:8px; vertical-align:middle; }
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  header{ position:relative; z-index:5; border-bottom:1px solid var(--line); }
+  .head-wrap{ max-width:var(--maxw); margin:0 auto; padding:20px 24px 16px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .compass{ width:44px; height:44px; flex:0 0 auto; animation:spin 60s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .brand h1{ font-family:"Fraunces",serif; font-weight:600; font-size:30px; letter-spacing:-.01em; line-height:1; }
+  .brand h1 b{ color:var(--signal); }
+  .brand .tag{ display:block; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-faint); font-family:"Geist Mono",monospace; margin-top:5px; }
+  .head-right{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .clock{ text-align:right; font-family:"Geist Mono",monospace; line-height:1.3; }
+  .clock .t{ font-size:18px; color:var(--fg); font-weight:500; letter-spacing:.04em; }
+  .clock .d{ font-size:11px; color:var(--fg-faint); letter-spacing:.08em; text-transform:uppercase; }
+  .search{ display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:9px 16px; min-width:230px; transition:.25s; }
+  .search:focus-within{ border-color:var(--teal); box-shadow:0 0 0 3px rgba(70,207,193,.12); }
+  .search svg{ flex:0 0 auto; color:var(--fg-faint); }
+  .search input{ background:none; border:none; outline:none; color:var(--fg); font-family:inherit; font-size:14px; width:100%; }
+  .search input::placeholder{ color:var(--fg-faint); }
+
+  nav{ position:sticky; top:0; z-index:6; background:rgba(6,10,17,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .nav-wrap{ max-width:var(--maxw); margin:0 auto; padding:11px 24px; display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; }
+  .nav-wrap::-webkit-scrollbar{ display:none; }
+  .chip{ flex:0 0 auto; cursor:pointer; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+    color:var(--fg-dim); font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; transition:.2s; white-space:nowrap; font-family:inherit; }
+  .chip .dot{ width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.7; }
+  .chip:hover{ color:var(--fg); transform:translateY(-1px); }
+  .chip.active{ background:var(--signal); color:#1a1300; border-color:var(--signal); }
+  .chip.active .dot{ background:#1a1300; opacity:1; }
+
+  main{ position:relative; z-index:2; max-width:var(--maxw); margin:0 auto; padding:24px 24px 60px; }
+  .status{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:11px 16px; font-size:12.5px; color:var(--fg-dim); font-family:"Geist Mono",monospace; }
+  .status.err{ border-color:color-mix(in srgb,var(--buoy) 45%,transparent); color:var(--signal-2); background:color-mix(in srgb,var(--buoy) 8%,transparent); }
+  .status .spin{ width:14px;height:14px;border:2px solid var(--line); border-top-color:var(--teal); border-radius:50%; animation:rot .8s linear infinite; flex:0 0 auto; }
+  @keyframes rot{ to{transform:rotate(360deg);} }
+  .status b{ color:var(--teal); }
+  .status button{ margin-left:auto; background:var(--signal); color:#1a1300; border:none; border-radius:7px; padding:6px 12px; font-family:inherit; font-weight:700; font-size:12px; cursor:pointer; }
+
+  .section-label{ display:flex; align-items:center; gap:14px; margin:34px 0 18px; }
+  .section-label h2{ font-family:"Fraunces",serif; font-weight:600; font-size:21px; letter-spacing:-.01em; }
+  .section-label .ln{ flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); }
+  .section-label .ct{ font-family:"Geist Mono",monospace; font-size:11px; color:var(--fg-faint); letter-spacing:.1em; }
+
+  .media{ position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:var(--ink-2); }
+  .media .fallback{ position:absolute; inset:0; z-index:0; }
+  .media .fallback svg{ width:100%; height:100%; display:block; }
+  .media img.cover{ position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; }
+  .media .grain{ position:absolute; inset:0; z-index:2; opacity:.4; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>"); }
+  .media .cap-pill{ position:absolute; top:11px; left:11px; z-index:3; }
+  .pill{ font-family:"Geist Mono",monospace; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 10px; border-radius:6px; color:#06121f; background:var(--cat,var(--teal)); display:inline-flex; align-items:center; gap:6px; }
+  .pill .d{ width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .vbadge{ position:absolute; bottom:11px; right:11px; z-index:3; font-family:"Geist Mono",monospace; font-size:10.5px; letter-spacing:.06em;
+    background:rgba(0,0,0,.62); backdrop-filter:blur(4px); color:#fff; padding:4px 9px; border-radius:6px; display:flex; align-items:center; gap:5px; text-transform:uppercase; font-weight:600; }
+  .playbtn{ position:absolute; inset:0; z-index:2; display:grid; place-items:center; pointer-events:none; }
+  .playbtn .circ{ width:58px; height:58px; border-radius:50%; background:rgba(8,14,22,.5); backdrop-filter:blur(6px);
+    border:1.5px solid rgba(255,255,255,.55); display:grid; place-items:center; transition:.25s; }
+  .playbtn .circ svg{ width:22px; height:22px; margin-left:3px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; transition:.25s;
+    display:flex; flex-direction:column; opacity:0; transform:translateY(14px); animation:rise .55s forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+  .card:hover .media img.cover, .card:hover .media .fallback svg{ transform:scale(1.06); }
+  .card:hover h3{ color:var(--signal); }
+  .card:hover .playbtn .circ{ background:var(--cat,var(--teal)); border-color:var(--cat,var(--teal)); transform:scale(1.06); }
+  .card:hover .playbtn .circ svg{ color:#06121f; }
+  .card .body{ padding:16px 18px 18px; display:flex; flex-direction:column; gap:9px; flex:1; }
+  .card .top{ display:flex; align-items:center; justify-content:space-between; }
+  .card .time{ font-family:"Geist Mono",monospace; font-size:11px; color:var(--fg-faint); }
+  .card h3{ font-family:"Fraunces",serif; font-size:18px; line-height:1.22; font-weight:600; letter-spacing:-.01em; transition:.2s; }
+  .card p{ font-size:13px; color:var(--fg-dim); flex:1; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .card .src{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--fg-faint); border-top:1px solid var(--line-soft); padding-top:11px; }
+  .card .src .logo{ width:18px; height:18px; border-radius:5px; background:var(--cat,var(--teal)); display:grid; place-items:center; font-size:9px; font-weight:800; color:#06121f; font-family:"Geist Mono",monospace; flex:0 0 auto; }
+  .card .src b{ color:var(--fg-dim); font-weight:600; }
+
+  .lead{ display:grid; grid-template-columns:1.5fr 1fr; gap:22px; }
+  .lead__main{ position:relative; border:1px solid var(--line); border-radius:18px; overflow:hidden; cursor:pointer; transition:.3s; }
+  .lead__main:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .lead__main .media{ aspect-ratio:16/8.6; }
+  .lead__main:hover .media img.cover, .lead__main:hover .media .fallback svg{ transform:scale(1.05); }
+  .lead__main .lead-body{ position:absolute; left:0; right:0; bottom:0; z-index:4; padding:26px 28px;
+    background:linear-gradient(0deg,rgba(6,10,17,.96) 8%,rgba(6,10,17,.5) 55%,transparent); }
+  .lead__main h3{ font-family:"Fraunces",serif; font-size:27px; line-height:1.14; font-weight:600; letter-spacing:-.015em; margin:10px 0; }
+  .lead__main p{ color:var(--fg-dim); font-size:14px; max-width:92%; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .lead__main .src{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--fg-faint); margin-top:12px; font-family:"Geist Mono",monospace; }
+  .lead__main .src .logo{ width:20px;height:20px;border-radius:6px;background:var(--cat,var(--teal));display:grid;place-items:center;font-size:9px;font-weight:800;color:#06121f; }
+  .lead__side{ display:flex; flex-direction:column; gap:13px; }
+  .mini{ display:flex; gap:13px; align-items:center; cursor:pointer; transition:.2s; padding-bottom:13px; border-bottom:1px solid var(--line-soft); }
+  .mini:last-child{ border-bottom:none; padding-bottom:0; }
+  .mini:hover h4{ color:var(--signal); }
+  .mini:hover .thumb img,.mini:hover .thumb svg{ transform:scale(1.08); }
+  .mini .thumb{ width:96px; flex:0 0 auto; aspect-ratio:16/11; border-radius:9px; overflow:hidden; position:relative; background:var(--ink-2); }
+  .mini .thumb img{ width:100%;height:100%;object-fit:cover; position:relative; z-index:1; transition:.4s; }
+  .mini .thumb .fallback{ position:absolute; inset:0; z-index:0; }
+  .mini .thumb svg{ width:100%; height:100%; transition:.4s; }
+  .mini .thumb .mp{ position:absolute; inset:0; z-index:2; display:grid; place-items:center; }
+  .mini .thumb .mp i{ width:26px; height:26px; border-radius:50%; background:rgba(8,14,22,.55); border:1px solid rgba(255,255,255,.5); display:grid; place-items:center; }
+  .mini h4{ font-size:14.5px; font-weight:600; line-height:1.28; transition:.2s; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .mini .meta{ font-size:11px; color:var(--fg-faint); font-family:"Geist Mono",monospace; margin-top:5px; letter-spacing:.03em; }
+
+  .empty{ text-align:center; padding:60px 0; color:var(--fg-faint); display:none; }
+  .empty.show{ display:block; }
+  .empty .em-c{ font-size:46px; margin-bottom:14px; }
+
+  .lb{ position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(3,6,11,.78); backdrop-filter:blur(8px); }
+  .lb.open{ display:flex; animation:fade .25s; }
+  @keyframes fade{ from{opacity:0;} }
+  .lb__card{ width:min(860px,100%); max-height:92vh; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); transform:translateY(12px); animation:rise .3s forwards; }
+  .lb__media{ position:relative; aspect-ratio:16/9; overflow:hidden; background:#000; }
+  .lb__media img,.lb__media video,.lb__media iframe,.lb__media svg{ width:100%; height:100%; display:block; border:0; object-fit:cover; }
+  .lb__live{ position:absolute; top:13px; left:13px; z-index:4; }
+  .lb__x{ position:absolute; top:13px; right:13px; z-index:6; width:36px; height:36px; border-radius:50%; background:rgba(8,14,22,.7); border:1px solid var(--line); color:var(--fg); display:grid; place-items:center; cursor:pointer; transition:.2s; }
+  .lb__x:hover{ background:var(--buoy); border-color:var(--buoy); color:#220404; }
+  .lb__body{ padding:24px 28px 28px; }
+  .lb__body h3{ font-family:"Fraunces",serif; font-size:25px; line-height:1.16; font-weight:600; letter-spacing:-.01em; margin-bottom:12px; }
+  .lb__body p{ color:var(--fg-dim); font-size:15px; margin-bottom:18px; }
+  .lb__meta{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-family:"Geist Mono",monospace; font-size:12px; color:var(--fg-faint); }
+  .lb__meta .logo{ width:20px; height:20px; border-radius:6px; background:var(--cat,var(--teal)); display:grid; place-items:center; font-size:9px; font-weight:800; color:#06121f; }
+  .lb__go{ margin-top:20px; display:inline-flex; align-items:center; gap:8px; background:var(--signal); color:#1a1300; font-weight:700; font-size:13.5px; padding:11px 18px; border-radius:10px; border:none; cursor:pointer; font-family:inherit; transition:.2s; }
+  .lb__go:hover{ background:var(--signal-2); }
+
+  footer{ position:relative; z-index:2; border-top:1px solid var(--line); margin-top:30px; }
+  .foot-wrap{ max-width:var(--maxw); margin:0 auto; padding:34px 24px; display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .foot-wrap .b{ display:flex; align-items:center; gap:10px; font-family:"Fraunces",serif; font-size:18px; }
+  .foot-wrap small{ display:block; color:var(--fg-faint); font-size:12.5px; max-width:440px; margin-top:8px; line-height:1.6; }
+  .foot-src{ font-size:12px; color:var(--fg-faint); font-family:"Geist Mono",monospace; line-height:1.9; text-align:right; }
+  .foot-src b{ color:var(--fg-dim); display:block; margin-bottom:6px; letter-spacing:.1em; text-transform:uppercase; font-size:10.5px; }
+
+  @media (max-width:880px){ .lead{ grid-template-columns:1fr; } .grid{ grid-template-columns:repeat(2,1fr); } .clock{ display:none; } }
+  @media (max-width:600px){ .grid{ grid-template-columns:1fr; } .brand h1{ font-size:24px; } .search{ min-width:0; flex:1; } .lead__main h3{ font-size:21px; } .lb__body h3{ font-size:20px; } }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="ticker__tag"><span class="pulse"></span>Son Dakika</div>
+  <div class="ticker__track"><div class="ticker__move" id="ticker"><span>Canlı denizcilik akışı yükleniyor…</span></div></div>
+</div>
+
+<header>
+  <div class="head-wrap">
+    <div class="brand">
+      <svg class="compass" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#1b2a3c" stroke-width="2"/><circle cx="50" cy="50" r="38" stroke="#16222f" stroke-width="1"/>
+        <g stroke="#46cfc1" stroke-width="1.4" opacity=".5"><line x1="50" y1="6" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="94"/><line x1="6" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="94" y2="50"/></g>
+        <polygon points="50,16 57,50 50,84 43,50" fill="#1b2a3c"/><polygon points="50,16 57,50 50,50" fill="#f4b34a"/><polygon points="50,84 43,50 50,50" fill="#e9f0f7"/>
+        <circle cx="50" cy="50" r="4" fill="#0d1622" stroke="#f4b34a" stroke-width="1.6"/></svg>
+      <div><h1>Pusula<b>.</b>news</h1><span class="tag">Denizcilik Haber Pusulası</span></div>
+    </div>
+    <div class="head-right">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" type="text" placeholder="Haberlerde ara…" />
+      </div>
+      <div class="clock"><div class="t" id="clock-time">--:--:--</div><div class="d" id="clock-date">—</div></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="nav-wrap" id="chips"></div></nav>
+
+<main>
+  <div class="status" id="status"><span class="spin"></span><span id="status-txt">Canlı RSS akışları çekiliyor…</span></div>
+
+  <div id="lead-section" style="display:none">
+    <div class="section-label" style="margin-top:24px"><h2>Manşet</h2><div class="ln"></div><span class="ct" id="lead-stamp"></span></div>
+    <div class="lead" id="lead"></div>
+  </div>
+
+  <div class="section-label" id="feed-label" style="display:none"><h2 id="feed-title">Güncel Akış</h2><div class="ln"></div><span class="ct" id="feed-count"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"><div class="em-c">🧭</div>Bu rotada haber bulunamadı. Farklı bir kategori veya arama deneyin.</div>
+</main>
+
+<footer>
+  <div class="foot-wrap">
+    <div>
+      <div class="b"><svg style="width:26px;height:26px" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#1b2a3c" stroke-width="3" fill="none"/><polygon points="50,18 57,50 50,82 43,50" fill="#1b2a3c"/><polygon points="50,18 57,50 50,50" fill="#f4b34a"/></svg>Pusula.news</div>
+      <small>Gerçek zamanlı denizcilik haberleri; görsel ve videolar doğrudan kaynak RSS akışlarından çekilir. Bağımsız bir derleme arayüzüdür, içerik ilgili yayıncılara aittir.</small>
+    </div>
+    <div class="foot-src"><b>Kaynak Ağı</b><span id="foot-sources">gCaptain · Splash247<br>Marine Insight · Offshore Energy</span></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb">
+  <div class="lb__card">
+    <div class="lb__media" id="lb-media">
+      <div class="lb__live" id="lb-live"></div>
+      <button class="lb__x" id="lb-x" aria-label="Kapat"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+    </div>
+    <div class="lb__body">
+      <h3 id="lb-title"></h3><p id="lb-desc"></p>
+      <div class="lb__meta" id="lb-meta"></div>
+      <button class="lb__go" id="lb-go">Kaynaktaki habere git <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   KAYNAKLAR  —  buraya yeni RSS ekleyebilir / çıkarabilirsiniz
+   =================================================================== */
+const FEEDS = [
+  { url:"https://feeds.feedburner.com/gcaptain",       name:"gCaptain" },
+  { url:"https://splash247.com/feed/",                 name:"Splash247" },
+  { url:"https://www.marineinsight.com/feed/",         name:"Marine Insight" },
+  { url:"https://www.offshore-energy.biz/feed/",       name:"Offshore Energy" },
+];
+/* VİDEO için: bir denizcilik YouTube kanalının channel_id'sini ekleyin.
+   Kanal sayfasında "Sayfa Kaynağını Görüntüle" → channel_id= araması ile bulunur.
+   YouTube RSS'i gerçek video + küçük resim verir; lightbox'ta gömülü oynar. */
+const YT_CHANNELS = [
+  // "UCxxxxxxxxxxxxxxxxxxxxxx",
+];
+const YT_FEEDS = YT_CHANNELS.map(id=>({ url:"https://www.youtube.com/feeds/videos.xml?channel_id="+id, name:"YouTube", yt:true }));
+
+/* CORS atlatmak için sırayla denenecek genel proxy'ler */
+const PROXIES = [
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+  u => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u),
+];
+
+/* ===== KATEGORİLER ===== */
+const CATS = {
+  all:{label:"Tümü",color:"#46cfc1"}, gemicilik:{label:"Gemicilik",color:"#46cfc1"},
+  liman:{label:"Limanlar",color:"#f4b34a"}, navlun:{label:"Navlun & Lojistik",color:"#7aa7ff"},
+  guvenlik:{label:"Güvenlik",color:"#ff5b5b"}, cevre:{label:"Yeşil Denizcilik",color:"#6fe39a"},
+  teknoloji:{label:"Teknoloji",color:"#c98bff"}, ticaret:{label:"Deniz Ticareti",color:"#f08a4b"},
+  yat:{label:"Yat & Marina",color:"#56d0ea"}, video:{label:"Video",color:"#ff8fb0"},
+};
+const RULES = [
+  ["guvenlik",["pirac","attack","houthi","security","cyber","collision","accident","sink","sank","casualt","fire","rescue","detain","sanction","missile","drone strike","arrest","seiz"]],
+  ["cevre",["emission","carbon","green","decarbon","methanol","ammonia","scrubber","biofuel"," ets","net zero","sustainab","wind-assist","wind assist","environment"]],
+  ["teknoloji",["autonomous","artificial intelligence"," ai ","digital","robot","software","data ","tech","sensor","automation"]],
+  ["liman",["port","terminal","harbour","harbor","quay","berth","canal","suez","panama","container terminal"]],
+  ["navlun",["freight","rate","spot ","charter","logistic","supply chain","tariff","box rate","container rate"]],
+  ["yat",["yacht","marina","superyacht","sailing","leisure","cruise ship"]],
+  ["ticaret",["trade","market","econom","index","earnings","profit","merger","acqui","order","newbuild","price","stock","ipo","deal"]],
+  ["gemicilik",["ship","vessel","fleet","tanker","bulker","bulk carrier","containership","crew","seafarer","newbuilding"]],
+];
+
+/* ===== YARDIMCILAR ===== */
+const $ = s => document.querySelector(s);
+let SID = 0, DATA = [], activeCat="all", query="";
+function ago(mins){ const m=Math.max(0,Math.round(mins)); if(m<60) return m+" dk önce"; const h=Math.floor(m/60); if(h<24) return h+" sa önce"; const d=Math.floor(h/24); return d+" gün önce"; }
+function initials(s){ return (s||"?").replace(/[^A-Za-zÇĞİÖŞÜçğıöşü ]/g,"").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(); }
+function lighten(hex,p){ const n=parseInt(hex.slice(1),16); let r=Math.min(255,Math.max(0,(n>>16)+p)),g=Math.min(255,Math.max(0,((n>>8)&255)+p)),b=Math.min(255,Math.max(0,(n&255)+p)); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function strip(html){ const d=document.createElement("div"); d.innerHTML=html||""; let t=(d.textContent||"").replace(/\s+/g," ").trim(); return t; }
+function categorize(text){ const t=" "+(text||"").toLowerCase()+" "; for(const [cat,kw] of RULES){ if(kw.some(k=>t.includes(k))) return cat; } return "gemicilik"; }
+
+/* ===== KAPAK FALLBACK (görsel yoksa özgün çizim) ===== */
+function scene(type,c){
+  const id="g"+(SID++); const sky=lighten(c,-110);
+  const defs=`<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d16"/><stop offset="0.6" stop-color="${sky}"/><stop offset="1" stop-color="${c}" stop-opacity="0.35"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0.30"/><stop offset="1" stop-color="#060b13"/></linearGradient><radialGradient id="${id}sun" cx="0.72" cy="0.32" r="0.5"><stop offset="0" stop-color="${lighten(c,80)}" stop-opacity="0.9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>`;
+  const base=`<rect width="400" height="225" fill="url(#${id}s)"/><circle cx="288" cy="72" r="120" fill="url(#${id}sun)"/><circle cx="288" cy="72" r="22" fill="${lighten(c,90)}" opacity="0.85"/><rect y="150" width="400" height="75" fill="url(#${id}w)"/><g stroke="${lighten(c,60)}" stroke-opacity="0.25" stroke-width="1.5"><path d="M0 178 Q100 170 200 178 T400 178" fill="none"/><path d="M0 196 Q100 188 200 196 T400 196" fill="none"/></g>`;
+  const DK="#070d15"; let fg="";
+  if(type==="port"){ fg=`<g fill="${DK}">${[60,170,280].map(x=>`<g><rect x="${x}" y="60" width="6" height="92"/><rect x="${x+44}" y="60" width="6" height="92"/><rect x="${x-6}" y="56" width="62" height="7"/><rect x="${x+14}" y="108" width="16" height="12"/></g>`).join("")}<rect x="20" y="152" width="360" height="6"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${40+i*42}" y="158" width="34" height="13" fill="${i%2?lighten(c,15):lighten(c,-25)}" opacity="0.85"/>`).join("")}</g>`; }
+  else if(type==="containers"){ fg=`<g>${[0,1,2,3].map(r=>[0,1,2,3,4,5,6,7].map(i=>`<rect x="${30+i*44}" y="${158-r*22}" width="40" height="20" rx="1.5" fill="${[lighten(c,10),lighten(c,-30),lighten(c,40),lighten(c,-10)][(i+r)%4]}" opacity="${0.92-r*0.12}" stroke="#060b13" stroke-width="1"/>`).join("")).join("")}</g>`; }
+  else if(type==="radar"){ fg=`<g fill="none" stroke="${lighten(c,40)}" stroke-opacity="0.5"><circle cx="200" cy="118" r="34"/><circle cx="200" cy="118" r="58"/><circle cx="200" cy="118" r="82"/><line x1="118" y1="118" x2="282" y2="118"/><line x1="200" y1="36" x2="200" y2="200"/><circle cx="200" cy="118" r="3" fill="${lighten(c,60)}" stroke="none"/></g>`; }
+  else { fg=`<g fill="${DK}"><path d="M70 150 L330 150 L312 172 L88 172 Z"/><rect x="250" y="120" width="46" height="30" rx="2"/><rect x="262" y="108" width="22" height="14"/>${[0,1,2,3,4,5].map(i=>`<rect x="${96+i*24}" y="132" width="20" height="18" fill="${i%2?lighten(c,-30):lighten(c,10)}" opacity="0.85"/>`).join("")}</g>`; }
+  return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs}${base}${fg}</svg>`;
+}
+const FB = ["port","containers","radar","ship"];
+function fbScene(item){ const c=CATS[item.cat]?CATS[item.cat].color:"#46cfc1"; return scene(FB[(item.title.length)%FB.length], c); }
+
+/* ===== RSS ÇEKME & AYRIŞTIRMA ===== */
+async function fetchText(url){
+  for(const p of PROXIES){
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(p(url),{signal:ctl.signal}); clearTimeout(to);
+      if(!r.ok) continue;
+      const t=await r.text();
+      if(t && t.length>200) return t;
+    }catch(e){ /* sıradaki proxy */ }
+  }
+  return null;
+}
+function firstByTag(node,tag){ const e=node.getElementsByTagName(tag); return e&&e.length?e[0]:null; }
+function getImage(item){
+  const mc=item.getElementsByTagName("media:content");
+  for(const m of mc){ const ty=m.getAttribute("type")||""; const md=m.getAttribute("medium")||""; const u=m.getAttribute("url"); if(u && (ty.startsWith("image")||md==="image")) return u; }
+  const mt=firstByTag(item,"media:thumbnail"); if(mt&&mt.getAttribute("url")) return mt.getAttribute("url");
+  const encs=item.getElementsByTagName("enclosure"); for(const e of encs){ if((e.getAttribute("type")||"").startsWith("image")&&e.getAttribute("url")) return e.getAttribute("url"); }
+  if(mc.length && mc[0].getAttribute("url") && !(mc[0].getAttribute("type")||"").startsWith("video")) return mc[0].getAttribute("url");
+  const ce=firstByTag(item,"content:encoded"); const de=firstByTag(item,"description");
+  const html=(ce&&ce.textContent)||(de&&de.textContent)||"";
+  const m=html.match(/<img[^>]+src=["']([^"']+)["']/i); if(m) return m[1];
+  return null;
+}
+function ytId(str){ if(!str) return null; const m=str.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m?m[1]:null; }
+function getVideo(item){
+  const yt=firstByTag(item,"yt:videoId"); if(yt&&yt.textContent) return {type:"yt", id:yt.textContent.trim()};
+  // link / içerikte youtube
+  const linkEl=firstByTag(item,"link");
+  const linkHref=(linkEl&&(linkEl.getAttribute("href")||linkEl.textContent))||"";
+  let id=ytId(linkHref); if(id) return {type:"yt", id};
+  const ce=firstByTag(item,"content:encoded"); const de=firstByTag(item,"description");
+  id=ytId(((ce&&ce.textContent)||"")+" "+((de&&de.textContent)||"")); if(id) return {type:"yt", id};
+  const mc=item.getElementsByTagName("media:content"); for(const m of mc){ if((m.getAttribute("type")||"").startsWith("video")&&m.getAttribute("url")) return {type:"mp4", url:m.getAttribute("url")}; }
+  const encs=item.getElementsByTagName("enclosure"); for(const e of encs){ if((e.getAttribute("type")||"").startsWith("video")&&e.getAttribute("url")) return {type:"mp4", url:e.getAttribute("url")}; }
+  return null;
+}
+function parseFeed(xml, feed){
+  let doc; try{ doc=new DOMParser().parseFromString(xml,"text/xml"); }catch(e){ return []; }
+  if(doc.getElementsByTagName("parsererror").length){ try{ doc=new DOMParser().parseFromString(xml,"text/html"); }catch(e){ return []; } }
+  let nodes=Array.from(doc.getElementsByTagName("item"));
+  const isAtom = nodes.length===0;
+  if(isAtom) nodes=Array.from(doc.getElementsByTagName("entry"));
+  const out=[];
+  for(const it of nodes){
+    const titleEl=firstByTag(it,"title"); const title=strip(titleEl?titleEl.textContent:""); if(!title) continue;
+    let link="";
+    const linkEl=firstByTag(it,"link");
+    if(linkEl){ link=linkEl.getAttribute("href")||linkEl.textContent||""; }
+    const descEl=firstByTag(it,"description")||firstByTag(it,"media:description")||firstByTag(it,"summary")||firstByTag(it,"content:encoded");
+    let desc=strip(descEl?descEl.textContent:""); if(desc.length>200) desc=desc.slice(0,197).trim()+"…";
+    const dateEl=firstByTag(it,"pubDate")||firstByTag(it,"published")||firstByTag(it,"updated")||firstByTag(it,"dc:date");
+    const date=dateEl?new Date(dateEl.textContent):new Date();
+    const video=getVideo(it);
+    let image=getImage(it);
+    if(!image && video && video.type==="yt") image="https://i.ytimg.com/vi/"+video.id+"/hqdefault.jpg";
+    const cat=feed.yt ? categorize(title+" "+desc) : categorize(title+" "+desc);
+    out.push({ title, link:link.trim(), desc, date:isNaN(date)?new Date():date, image, video, src:feed.name, cat });
+  }
+  return out;
+}
+
+async function loadAll(){
+  setStatus(false, `<span class="spin"></span> ${FEEDS.length+YT_FEEDS.length} kaynak çekiliyor…`);
+  const feeds=[...FEEDS, ...YT_FEEDS];
+  const results=await Promise.allSettled(feeds.map(async f=>{ const t=await fetchText(f.url); return t?parseFeed(t,f):[]; }));
+  let items=[]; let okCount=0;
+  results.forEach(r=>{ if(r.status==="fulfilled" && r.value.length){ okCount++; items=items.concat(r.value); } });
+
+  // tekilleştir + sırala
+  const seen=new Set();
+  items=items.filter(i=>{ const k=(i.title||"").toLowerCase().slice(0,60); if(seen.has(k))return false; seen.add(k); return true; });
+  items.sort((a,b)=>b.date-a.date);
+
+  if(!items.length){
+    setStatus(true, `⚠ Canlı akışlara ulaşılamadı. Tarayıcı/sandbox ağı engelliyor olabilir. Dosyayı kendi tarayıcınızda açmayı veya tekrar denemeyi deneyin. <button onclick="loadAll()">Tekrar dene</button>`);
+    return;
+  }
+  DATA=items;
+  const vids=items.filter(i=>i.video).length;
+  setStatus(false, `<b>● CANLI</b> · ${okCount}/${feeds.length} kaynak · ${items.length} haber${vids?` · ${vids} video`:""} · güncellendi ${new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})} <button onclick="loadAll()">Yenile</button>`);
+  renderTicker(); renderLead(); renderFeed();
+}
+function setStatus(err,html){ const s=$("#status"); s.className="status"+(err?" err":""); s.innerHTML=html; }
+
+/* ===== RENDER ===== */
+function renderChips(){
+  const w=$("#chips"); w.innerHTML="";
+  Object.entries(CATS).forEach(([k,c])=>{
+    const b=document.createElement("button"); b.className="chip"+(k===activeCat?" active":""); if(k!==activeCat) b.style.color=c.color;
+    b.innerHTML=`<span class="dot"></span>${c.label}`; b.onclick=()=>{ activeCat=k; renderChips(); renderFeed(); }; w.appendChild(b);
+  });
+}
+function imgHtml(item,cls){ if(item.image) return `<img class="${cls}" src="${esc(item.image)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`; return ""; }
+function mediaBlock(item){
+  const c=CATS[item.cat].color;
+  return `<div class="media">
+    <div class="fallback">${fbScene(item)}</div>
+    ${imgHtml(item,"cover")}
+    <div class="grain"></div>
+    <span class="cap-pill"><span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>${CATS[item.cat].label}</span></span>
+    ${item.video?`<div class="playbtn"><div class="circ" style="--cat:${c}"><svg viewBox="0 0 24 24" fill="currentColor" color="#e9f0f7"><path d="M8 5v14l11-7z"/></svg></div></div><span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>Video</span>`:""}
+  </div>`;
+}
+function renderLead(){
+  const lead=DATA.find(i=>i.image)||DATA[0]; if(!lead) return;
+  const rest=DATA.filter(i=>i!==lead).slice(0,4);
+  const c=CATS[lead.cat].color; const li=DATA.indexOf(lead);
+  $("#lead-section").style.display="block";
+  $("#lead-stamp").textContent="GÜNCELLENDİ · "+ago((Date.now()-lead.date)/60000).toUpperCase();
+  $("#lead").innerHTML=`
+    <div class="lead__main" style="--cat:${c}" onclick="openItem(${li})">
+      ${mediaBlock(lead)}
+      <div class="lead-body"><h3>${esc(lead.title)}</h3><p>${esc(lead.desc)}</p>
+        <div class="src"><span class="logo">${initials(lead.src)}</span>${esc(lead.src)} · ${ago((Date.now()-lead.date)/60000)}</div></div>
+    </div>
+    <div class="lead__side">${rest.map(n=>{ const cc=CATS[n.cat].color; const idx=DATA.indexOf(n);
+      return `<div class="mini" onclick="openItem(${idx})">
+        <div class="thumb"><div class="fallback">${fbScene(n)}</div>${imgHtml(n,"")}${n.video?`<div class="mp"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#e9f0f7"><path d="M8 5v14l11-7z"/></svg></i></div>`:""}</div>
+        <div><h4>${esc(n.title)}</h4><div class="meta" style="color:${cc}">${CATS[n.cat].label.toUpperCase()} · ${ago((Date.now()-n.date)/60000)}</div></div></div>`; }).join("")}</div>`;
+}
+function renderFeed(){
+  $("#feed-label").style.display="flex";
+  let items=DATA.map((n,i)=>({n,i}));
+  const lead=DATA.find(x=>x.image)||DATA[0]; items=items.filter(o=>o.n!==lead);
+  if(activeCat==="video") items=items.filter(o=>o.n.video);
+  else if(activeCat!=="all") items=items.filter(o=>o.n.cat===activeCat);
+  if(query){ const q=query.toLocaleLowerCase("tr"); items=items.filter(o=>(o.n.title+" "+o.n.desc+" "+o.n.src).toLocaleLowerCase("tr").includes(q)); }
+  $("#feed-title").textContent=activeCat==="all"?"Güncel Akış":CATS[activeCat].label;
+  $("#feed-count").textContent=items.length+" HABER";
+  $("#empty").classList.toggle("show", items.length===0);
+  $("#grid").innerHTML=items.map((o,k)=>{ const n=o.n, c=CATS[n.cat].color;
+    return `<article class="card" style="--cat:${c}; animation-delay:${Math.min(k,12)*45}ms" onclick="openItem(${o.i})">
+      ${mediaBlock(n)}
+      <div class="body"><div class="top"><span class="time">${n.video?"▶ VİDEO · ":""}${ago((Date.now()-n.date)/60000)}</span></div>
+        <h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p>
+        <div class="src"><span class="logo">${initials(n.src)}</span><b>${esc(n.src)}</b></div></div>
+    </article>`; }).join("");
+}
+function renderTicker(){ const b=DATA.slice(0,10).map(n=>`<span>${esc(n.title)}</span>`).join(""); $("#ticker").innerHTML=b+b; }
+
+/* ===== LIGHTBOX ===== */
+let curLink="";
+function openItem(i){
+  const n=DATA[i], c=CATS[n.cat].color; curLink=n.link;
+  $("#lb").style.setProperty("--cat",c);
+  const media=$("#lb-media"); media.querySelectorAll(".lb-fill").forEach(e=>e.remove());
+  const fill=document.createElement("div"); fill.className="lb-fill"; fill.style.cssText="position:absolute;inset:0;z-index:1;";
+  if(n.video && n.video.type==="yt"){ fill.innerHTML=`<iframe src="https://www.youtube.com/embed/${n.video.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>VİDEO</span>`; }
+  else if(n.video && n.video.type==="mp4"){ fill.innerHTML=`<video src="${esc(n.video.url)}" controls autoplay playsinline></video>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>VİDEO</span>`; }
+  else if(n.image){ fill.innerHTML=`<img src="${esc(n.image)}" referrerpolicy="no-referrer">`; $("#lb-live").innerHTML=""; }
+  else { fill.innerHTML=fbScene(n); $("#lb-live").innerHTML=""; }
+  media.insertBefore(fill, media.firstChild);
+  $("#lb-title").textContent=n.title; $("#lb-desc").textContent=n.desc||"Ayrıntılar için kaynaktaki habere gidin.";
+  $("#lb-meta").innerHTML=`<span class="logo" style="background:${c}">${initials(n.src)}</span><b style="color:var(--fg-dim)">${esc(n.src)}</b><span>·</span><span>${CATS[n.cat].label}</span><span>·</span><span>${ago((Date.now()-n.date)/60000)}</span>`;
+  $("#lb-go").style.display=n.link?"inline-flex":"none";
+  $("#lb").classList.add("open"); document.body.style.overflow="hidden";
+}
+function closeLb(){ $("#lb").classList.remove("open"); document.body.style.overflow=""; $("#lb-media").querySelectorAll(".lb-fill").forEach(e=>e.remove()); }
+$("#lb-x").onclick=closeLb;
+$("#lb").onclick=e=>{ if(e.target.id==="lb") closeLb(); };
+$("#lb-go").onclick=()=>{ if(curLink) window.open(curLink,"_blank","noopener"); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeLb(); });
+
+/* ===== SAAT / ARAMA ===== */
+function tick(){ const now=new Date(); $("#clock-time").textContent=now.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); $("#clock-date").textContent=now.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"}); }
+$("#search").addEventListener("input",e=>{ query=e.target.value.trim(); if(DATA.length) renderFeed(); });
+
+/* BAŞLAT */
+renderChips(); tick(); setInterval(tick,1000); loadAll();
+</script>
+</body>
+</html>
