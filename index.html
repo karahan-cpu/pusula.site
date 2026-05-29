@@ -60,6 +60,10 @@
   .search svg{ flex:0 0 auto; color:var(--fg-faint); }
   .search input{ background:none; border:none; outline:none; color:var(--fg); font-family:inherit; font-size:14px; width:100%; }
   .search input::placeholder{ color:var(--fg-faint); }
+  .lang-toggle{ display:inline-flex; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; font-family:"Geist Mono",monospace; font-size:11px; font-weight:700; letter-spacing:.1em; }
+  .lang-toggle button{ background:none; border:none; color:var(--fg-faint); padding:6px 12px; border-radius:999px; cursor:pointer; font:inherit; letter-spacing:inherit; transition:.2s; }
+  .lang-toggle button.active{ background:var(--signal); color:#1a1300; }
+  .lang-toggle button:hover:not(.active){ color:var(--fg); }
 
   nav{ position:sticky; top:0; z-index:6; background:rgba(6,10,17,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
   .nav-wrap{ max-width:var(--maxw); margin:0 auto; padding:11px 24px; display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; }
@@ -180,8 +184,8 @@
 <body>
 
 <div class="ticker">
-  <div class="ticker__tag"><span class="pulse"></span>Son Dakika</div>
-  <div class="ticker__track"><div class="ticker__move" id="ticker"><span>Canlı denizcilik akışı yükleniyor…</span></div></div>
+  <div class="ticker__tag"><span class="pulse"></span><span id="i18n-breaking">Son Dakika</span></div>
+  <div class="ticker__track"><div class="ticker__move" id="ticker"><span id="i18n-loading">Canlı denizcilik akışı yükleniyor…</span></div></div>
 </div>
 
 <header>
@@ -192,12 +196,16 @@
         <g stroke="#46cfc1" stroke-width="1.4" opacity=".5"><line x1="50" y1="6" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="94"/><line x1="6" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="94" y2="50"/></g>
         <polygon points="50,16 57,50 50,84 43,50" fill="#1b2a3c"/><polygon points="50,16 57,50 50,50" fill="#f4b34a"/><polygon points="50,84 43,50 50,50" fill="#e9f0f7"/>
         <circle cx="50" cy="50" r="4" fill="#0d1622" stroke="#f4b34a" stroke-width="1.6"/></svg>
-      <div><h1>Pusula<b>.</b>news</h1><span class="tag">Denizcilik Haber Pusulası</span></div>
+      <div><h1>Pusula<b>.</b>news</h1><span class="tag" id="i18n-tagline">Denizcilik Haber Pusulası</span></div>
     </div>
     <div class="head-right">
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="search" type="text" placeholder="Haberlerde ara…" />
+      </div>
+      <div class="lang-toggle" role="tablist" aria-label="Language">
+        <button id="lang-tr" class="active" type="button">TR</button>
+        <button id="lang-en" type="button">EN</button>
       </div>
       <div class="clock"><div class="t" id="clock-time">--:--:--</div><div class="d" id="clock-date">—</div></div>
     </div>
@@ -210,22 +218,22 @@
   <div class="status" id="status"><span class="spin"></span><span id="status-txt">Canlı RSS akışları çekiliyor…</span></div>
 
   <div id="lead-section" style="display:none">
-    <div class="section-label" style="margin-top:24px"><h2>Manşet</h2><div class="ln"></div><span class="ct" id="lead-stamp"></span></div>
+    <div class="section-label" style="margin-top:24px"><h2 id="i18n-headline">Manşet</h2><div class="ln"></div><span class="ct" id="lead-stamp"></span></div>
     <div class="lead" id="lead"></div>
   </div>
 
   <div class="section-label" id="feed-label" style="display:none"><h2 id="feed-title">Güncel Akış</h2><div class="ln"></div><span class="ct" id="feed-count"></span></div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty"><div class="em-c">🧭</div>Bu rotada haber bulunamadı. Farklı bir kategori veya arama deneyin.</div>
+  <div class="empty" id="empty"><div class="em-c">🧭</div><span id="i18n-empty">Bu rotada haber bulunamadı. Farklı bir kategori veya arama deneyin.</span></div>
 </main>
 
 <footer>
   <div class="foot-wrap">
     <div>
       <div class="b"><svg style="width:26px;height:26px" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#1b2a3c" stroke-width="3" fill="none"/><polygon points="50,18 57,50 50,82 43,50" fill="#1b2a3c"/><polygon points="50,18 57,50 50,50" fill="#f4b34a"/></svg>Pusula.news</div>
-      <small>Gerçek zamanlı denizcilik haberleri; görsel ve videolar doğrudan kaynak RSS akışlarından çekilir. Bağımsız bir derleme arayüzüdür, içerik ilgili yayıncılara aittir.</small>
+      <small id="i18n-footer-note">Gerçek zamanlı denizcilik haberleri; görsel ve videolar doğrudan kaynak RSS akışlarından çekilir. Bağımsız bir derleme arayüzüdür, içerik ilgili yayıncılara aittir.</small>
     </div>
-    <div class="foot-src"><b>Kaynak Ağı</b><span id="foot-sources">gCaptain · Splash247<br>Marine Insight · Offshore Energy</span></div>
+    <div class="foot-src"><b id="i18n-source-network">Kaynak Ağı</b><span id="foot-sources">gCaptain · Splash247<br>Marine Insight · Offshore Energy</span></div>
   </div>
 </footer>
 
@@ -238,7 +246,7 @@
     <div class="lb__body">
       <h3 id="lb-title"></h3><p id="lb-desc"></p>
       <div class="lb__meta" id="lb-meta"></div>
-      <button class="lb__go" id="lb-go">Kaynaktaki habere git <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></button>
+      <button class="lb__go" id="lb-go"><span id="i18n-go-source">Kaynaktaki habere git</span> <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></button>
     </div>
   </div>
 </div>
@@ -287,10 +295,110 @@ const RULES = [
   ["gemicilik",["ship","vessel","fleet","tanker","bulker","bulk carrier","containership","crew","seafarer","newbuilding"]],
 ];
 
+/* ===== I18N + ÇEVİRİ ===== */
+const I18N = {
+  tr: {
+    breaking:"Son Dakika", tagline:"Denizcilik Haber Pusulası", searchPh:"Haberlerde ara…",
+    headline:"Manşet", feed:"Güncel Akış", updated:"GÜNCELLENDİ", news:"HABER",
+    empty:"Bu rotada haber bulunamadı. Farklı bir kategori veya arama deneyin.",
+    loading:"Canlı denizcilik akışı yükleniyor…", fetching:n=>`${n} kaynak çekiliyor…`,
+    statusOk:(ok,total,count,vids,time)=>`<b>● CANLI</b> · ${ok}/${total} kaynak · ${count} haber${vids?` · ${vids} video`:""} · güncellendi ${time}`,
+    statusErr:`⚠ Canlı akışlara ulaşılamadı. Tarayıcı/sandbox ağı engelliyor olabilir. Dosyayı kendi tarayıcınızda açmayı veya tekrar denemeyi deneyin.`,
+    retry:"Tekrar dene", refresh:"Yenile", goSource:"Kaynaktaki habere git",
+    detailsAtSource:"Ayrıntılar için kaynaktaki habere gidin.", close:"Kapat",
+    video:"VİDEO", videoLabel:"▶ VİDEO · ",
+    minAgo:m=>m+" dk önce", hrAgo:h=>h+" sa önce", dayAgo:d=>d+" gün önce",
+    footerNote:"Gerçek zamanlı denizcilik haberleri; görsel ve videolar doğrudan kaynak RSS akışlarından çekilir. Bağımsız bir derleme arayüzüdür, içerik ilgili yayıncılara aittir.",
+    sourceNetwork:"Kaynak Ağı", locale:"tr-TR",
+    cats:{all:"Tümü",gemicilik:"Gemicilik",liman:"Limanlar",navlun:"Navlun & Lojistik",guvenlik:"Güvenlik",cevre:"Yeşil Denizcilik",teknoloji:"Teknoloji",ticaret:"Deniz Ticareti",yat:"Yat & Marina",video:"Video"},
+    translating:"çevriliyor"
+  },
+  en: {
+    breaking:"Breaking", tagline:"Maritime News Compass", searchPh:"Search news…",
+    headline:"Headline", feed:"Latest Feed", updated:"UPDATED", news:"STORIES",
+    empty:"No news on this route. Try a different category or search.",
+    loading:"Loading live maritime feed…", fetching:n=>`Fetching ${n} sources…`,
+    statusOk:(ok,total,count,vids,time)=>`<b>● LIVE</b> · ${ok}/${total} sources · ${count} stories${vids?` · ${vids} videos`:""} · updated ${time}`,
+    statusErr:`⚠ Live feeds unreachable. Your browser or sandbox network may be blocking access. Try opening this file in your own browser or retry.`,
+    retry:"Retry", refresh:"Refresh", goSource:"Go to source article",
+    detailsAtSource:"Visit the source for details.", close:"Close",
+    video:"VIDEO", videoLabel:"▶ VIDEO · ",
+    minAgo:m=>m+" min ago", hrAgo:h=>h+" hr ago", dayAgo:d=>d+" d ago",
+    footerNote:"Real-time maritime news; images and videos are pulled directly from the source RSS feeds. This is an independent aggregator interface; content belongs to the respective publishers.",
+    sourceNetwork:"Source Network", locale:"en-US",
+    cats:{all:"All",gemicilik:"Shipping",liman:"Ports",navlun:"Freight & Logistics",guvenlik:"Security",cevre:"Green Shipping",teknoloji:"Technology",ticaret:"Maritime Trade",yat:"Yacht & Marina",video:"Video"},
+    translating:"translating"
+  }
+};
+let lang = (localStorage.getItem("pusula-lang")==="en") ? "en" : "tr";
+const TX_CACHE = new Map();
+async function tx(text){
+  if(!text) return text;
+  const key=text.trim(); if(!key) return text;
+  if(TX_CACHE.has(key)) return TX_CACHE.get(key);
+  try{
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=${encodeURIComponent(key)}`,{signal:ctl.signal});
+    clearTimeout(to);
+    if(!r.ok) throw 0;
+    const data=await r.json();
+    const out=(data[0]||[]).map(s=>s[0]||"").join("").trim() || text;
+    TX_CACHE.set(key,out); return out;
+  }catch(e){ return text; }
+}
+let txRunning=false;
+async function translateInBackground(){
+  if(txRunning) return; txRunning=true;
+  try{
+    const CONC=6;
+    while(true){
+      const queue=DATA.filter(n=>!n.titleTr || !n.descTr); if(!queue.length) break;
+      let done=0, rerendered=0;
+      const workers=Array(CONC).fill(0).map(async()=>{
+        while(queue.length){
+          const n=queue.shift(); if(!n) break;
+          if(!n.titleTr) n.titleTr=await tx(n.title);
+          if(!n.descTr)  n.descTr =await tx(n.desc);
+          done++;
+          if(lang==="tr" && done-rerendered>=4){ rerendered=done; renderTicker(); renderLead(); renderFeed(); }
+        }
+      });
+      await Promise.all(workers);
+      if(lang==="tr"){ renderTicker(); renderLead(); renderFeed(); }
+    }
+  } finally { txRunning=false; }
+}
+function dispTitle(n){ return (lang==="tr" && n.titleTr) ? n.titleTr : n.title; }
+function dispDesc(n){  return (lang==="tr" && n.descTr)  ? n.descTr  : n.desc;  }
+function applyI18n(){
+  const L=I18N[lang];
+  document.documentElement.lang = (lang==="tr"?"tr":"en");
+  $("#i18n-breaking").textContent=L.breaking;
+  $("#i18n-tagline").textContent=L.tagline;
+  $("#i18n-headline").textContent=L.headline;
+  $("#i18n-empty").textContent=L.empty;
+  $("#i18n-footer-note").textContent=L.footerNote;
+  $("#i18n-source-network").textContent=L.sourceNetwork;
+  $("#i18n-go-source").textContent=L.goSource;
+  $("#search").placeholder=L.searchPh;
+  document.title = lang==="tr" ? "Pusula — Denizcilik Haber Pusulası" : "Pusula — Maritime News Compass";
+  const loadingEl=document.getElementById("i18n-loading"); if(loadingEl) loadingEl.textContent=L.loading;
+  $("#lb-x").setAttribute("aria-label",L.close);
+  $("#lang-tr").classList.toggle("active", lang==="tr");
+  $("#lang-en").classList.toggle("active", lang==="en");
+}
+function setLang(next){
+  if(next===lang) return;
+  lang=next; localStorage.setItem("pusula-lang",lang);
+  applyI18n(); tick();
+  if(DATA.length){ renderChips(); renderTicker(); renderLead(); renderFeed(); }
+  if(lang==="tr") translateInBackground();
+}
+
 /* ===== YARDIMCILAR ===== */
 const $ = s => document.querySelector(s);
 let SID = 0, DATA = [], activeCat="all", query="";
-function ago(mins){ const m=Math.max(0,Math.round(mins)); if(m<60) return m+" dk önce"; const h=Math.floor(m/60); if(h<24) return h+" sa önce"; const d=Math.floor(h/24); return d+" gün önce"; }
+function ago(mins){ const m=Math.max(0,Math.round(mins)); const L=I18N[lang]; if(m<60) return L.minAgo(m); const h=Math.floor(m/60); if(h<24) return L.hrAgo(h); const d=Math.floor(h/24); return L.dayAgo(d); }
 function initials(s){ return (s||"?").replace(/[^A-Za-zÇĞİÖŞÜçğıöşü ]/g,"").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(); }
 function lighten(hex,p){ const n=parseInt(hex.slice(1),16); let r=Math.min(255,Math.max(0,(n>>16)+p)),g=Math.min(255,Math.max(0,((n>>8)&255)+p)),b=Math.min(255,Math.max(0,(n&255)+p)); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -314,16 +422,14 @@ function fbScene(item){ const c=CATS[item.cat]?CATS[item.cat].color:"#46cfc1"; r
 
 /* ===== RSS ÇEKME & AYRIŞTIRMA ===== */
 async function fetchText(url){
-  for(const p of PROXIES){
-    try{
-      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),9000);
-      const r=await fetch(p(url),{signal:ctl.signal}); clearTimeout(to);
-      if(!r.ok) continue;
-      const t=await r.text();
-      if(t && t.length>200) return t;
-    }catch(e){ /* sıradaki proxy */ }
-  }
-  return null;
+  const attempts=PROXIES.map(p=>{
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
+    return fetch(p(url),{signal:ctl.signal})
+      .then(r=>{ clearTimeout(to); if(!r.ok) throw 0; return r.text(); })
+      .then(t=>{ if(!t || t.length<200) throw 0; return t; });
+  });
+  try{ return await Promise.any(attempts); }
+  catch(e){ return null; }
 }
 function firstByTag(node,tag){ const e=node.getElementsByTagName(tag); return e&&e.length?e[0]:null; }
 function getImage(item){
@@ -376,98 +482,130 @@ function parseFeed(xml, feed){
 }
 
 async function loadAll(){
-  setStatus(false, `<span class="spin"></span> ${FEEDS.length+YT_FEEDS.length} kaynak çekiliyor…`);
+  const L0=I18N[lang];
+  setStatus(false, `<span class="spin"></span> ${L0.fetching(FEEDS.length+YT_FEEDS.length)}`);
   const feeds=[...FEEDS, ...YT_FEEDS];
-  const results=await Promise.allSettled(feeds.map(async f=>{ const t=await fetchText(f.url); return t?parseFeed(t,f):[]; }));
-  let items=[]; let okCount=0;
-  results.forEach(r=>{ if(r.status==="fulfilled" && r.value.length){ okCount++; items=items.concat(r.value); } });
+  DATA=[]; const seen=new Set(); let okCount=0, done=0;
 
-  // tekilleştir + sırala
-  const seen=new Set();
-  items=items.filter(i=>{ const k=(i.title||"").toLowerCase().slice(0,60); if(seen.has(k))return false; seen.add(k); return true; });
-  items.sort((a,b)=>b.date-a.date);
-
-  if(!items.length){
-    setStatus(true, `⚠ Canlı akışlara ulaşılamadı. Tarayıcı/sandbox ağı engelliyor olabilir. Dosyayı kendi tarayıcınızda açmayı veya tekrar denemeyi deneyin. <button onclick="loadAll()">Tekrar dene</button>`);
-    return;
-  }
-  DATA=items;
-  const vids=items.filter(i=>i.video).length;
-  setStatus(false, `<b>● CANLI</b> · ${okCount}/${feeds.length} kaynak · ${items.length} haber${vids?` · ${vids} video`:""} · güncellendi ${new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})} <button onclick="loadAll()">Yenile</button>`);
-  renderTicker(); renderLead(); renderFeed();
+  const promises=feeds.map(async f=>{
+    let items=[];
+    try{ const t=await fetchText(f.url); if(t) items=parseFeed(t,f); }catch(e){}
+    done++;
+    if(items.length){
+      okCount++;
+      for(const i of items){
+        const k=(i.title||"").toLowerCase().slice(0,60);
+        if(!seen.has(k)){ seen.add(k); DATA.push(i); }
+      }
+      DATA.sort((a,b)=>b.date-a.date);
+      renderTicker(); renderLead(); renderFeed();
+      if(lang==="tr") translateInBackground();
+    }
+    const L=I18N[lang];
+    if(done<feeds.length){
+      setStatus(false, `<span class="spin"></span> ${done}/${feeds.length} · ${DATA.length} ${L.news.toLowerCase()}`);
+    } else {
+      if(!DATA.length){
+        setStatus(true, `${L.statusErr} <button onclick="loadAll()">${L.retry}</button>`);
+      } else {
+        const vids=DATA.filter(i=>i.video).length;
+        const time=new Date().toLocaleTimeString(L.locale,{hour:"2-digit",minute:"2-digit"});
+        setStatus(false, `${L.statusOk(okCount,feeds.length,DATA.length,vids,time)} <button onclick="loadAll()">${L.refresh}</button>`);
+      }
+    }
+  });
+  await Promise.allSettled(promises);
 }
 function setStatus(err,html){ const s=$("#status"); s.className="status"+(err?" err":""); s.innerHTML=html; }
 
 /* ===== RENDER ===== */
+function getFilteredItems(){
+  let items=DATA.map((n,i)=>({n,i}));
+  if(activeCat==="video") items=items.filter(o=>o.n.video);
+  else if(activeCat!=="all") items=items.filter(o=>o.n.cat===activeCat);
+  if(query){ const loc=I18N[lang].locale; const q=query.toLocaleLowerCase(loc);
+    items=items.filter(o=>{
+      const blob=(dispTitle(o.n)+" "+dispDesc(o.n)+" "+o.n.title+" "+o.n.desc+" "+o.n.src);
+      return blob.toLocaleLowerCase(loc).includes(q);
+    }); }
+  return items;
+}
 function renderChips(){
-  const w=$("#chips"); w.innerHTML="";
+  const w=$("#chips"); w.innerHTML=""; const L=I18N[lang];
   Object.entries(CATS).forEach(([k,c])=>{
     const b=document.createElement("button"); b.className="chip"+(k===activeCat?" active":""); if(k!==activeCat) b.style.color=c.color;
-    b.innerHTML=`<span class="dot"></span>${c.label}`; b.onclick=()=>{ activeCat=k; renderChips(); renderFeed(); }; w.appendChild(b);
+    b.innerHTML=`<span class="dot"></span>${L.cats[k]||c.label}`; b.onclick=()=>{ activeCat=k; renderChips(); renderLead(); renderFeed(); }; w.appendChild(b);
   });
 }
-function imgHtml(item,cls){ if(item.image) return `<img class="${cls}" src="${esc(item.image)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`; return ""; }
+function safeImg(url){ if(!url) return ""; return url.replace(/^http:\/\//i,"https://"); }
+function imgProxy(url){ if(!url) return ""; return "https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//i,"")); }
+function imgHtml(item,cls){
+  if(!item.image) return "";
+  const s=safeImg(item.image); const p=imgProxy(s);
+  return `<img class="${cls}" src="${esc(s)}" data-fb="${esc(p)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.style.display='none';}">`;
+}
 function mediaBlock(item){
-  const c=CATS[item.cat].color;
+  const c=CATS[item.cat].color; const L=I18N[lang];
   return `<div class="media">
     <div class="fallback">${fbScene(item)}</div>
     ${imgHtml(item,"cover")}
     <div class="grain"></div>
-    <span class="cap-pill"><span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>${CATS[item.cat].label}</span></span>
-    ${item.video?`<div class="playbtn"><div class="circ" style="--cat:${c}"><svg viewBox="0 0 24 24" fill="currentColor" color="#e9f0f7"><path d="M8 5v14l11-7z"/></svg></div></div><span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>Video</span>`:""}
+    <span class="cap-pill"><span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>${L.cats[item.cat]||CATS[item.cat].label}</span></span>
+    ${item.video?`<div class="playbtn"><div class="circ" style="--cat:${c}"><svg viewBox="0 0 24 24" fill="currentColor" color="#e9f0f7"><path d="M8 5v14l11-7z"/></svg></div></div><span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>${L.cats.video}</span>`:""}
   </div>`;
 }
 function renderLead(){
-  const lead=DATA.find(i=>i.image)||DATA[0]; if(!lead) return;
-  const rest=DATA.filter(i=>i!==lead).slice(0,4);
-  const c=CATS[lead.cat].color; const li=DATA.indexOf(lead);
+  const filtered=getFilteredItems();
+  if(!filtered.length){ $("#lead-section").style.display="none"; return; }
+  const leadEntry=filtered.find(o=>o.n.image)||filtered[0];
+  const rest=filtered.filter(o=>o!==leadEntry).slice(0,4).map(o=>o.n);
+  const c=CATS[leadEntry.n.cat].color; const li=leadEntry.i; const L=I18N[lang];
   $("#lead-section").style.display="block";
-  $("#lead-stamp").textContent="GÜNCELLENDİ · "+ago((Date.now()-lead.date)/60000).toUpperCase();
+  $("#lead-stamp").textContent=L.updated+" · "+ago((Date.now()-leadEntry.n.date)/60000).toUpperCase();
   $("#lead").innerHTML=`
     <div class="lead__main" style="--cat:${c}" onclick="openItem(${li})">
-      ${mediaBlock(lead)}
-      <div class="lead-body"><h3>${esc(lead.title)}</h3><p>${esc(lead.desc)}</p>
-        <div class="src"><span class="logo">${initials(lead.src)}</span>${esc(lead.src)} · ${ago((Date.now()-lead.date)/60000)}</div></div>
+      ${mediaBlock(leadEntry.n)}
+      <div class="lead-body"><h3>${esc(dispTitle(leadEntry.n))}</h3><p>${esc(dispDesc(leadEntry.n))}</p>
+        <div class="src"><span class="logo">${initials(leadEntry.n.src)}</span>${esc(leadEntry.n.src)} · ${ago((Date.now()-leadEntry.n.date)/60000)}</div></div>
     </div>
     <div class="lead__side">${rest.map(n=>{ const cc=CATS[n.cat].color; const idx=DATA.indexOf(n);
       return `<div class="mini" onclick="openItem(${idx})">
         <div class="thumb"><div class="fallback">${fbScene(n)}</div>${imgHtml(n,"")}${n.video?`<div class="mp"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#e9f0f7"><path d="M8 5v14l11-7z"/></svg></i></div>`:""}</div>
-        <div><h4>${esc(n.title)}</h4><div class="meta" style="color:${cc}">${CATS[n.cat].label.toUpperCase()} · ${ago((Date.now()-n.date)/60000)}</div></div></div>`; }).join("")}</div>`;
+        <div><h4>${esc(dispTitle(n))}</h4><div class="meta" style="color:${cc}">${(L.cats[n.cat]||CATS[n.cat].label).toUpperCase()} · ${ago((Date.now()-n.date)/60000)}</div></div></div>`; }).join("")}</div>`;
 }
 function renderFeed(){
-  $("#feed-label").style.display="flex";
-  let items=DATA.map((n,i)=>({n,i}));
-  const lead=DATA.find(x=>x.image)||DATA[0]; items=items.filter(o=>o.n!==lead);
-  if(activeCat==="video") items=items.filter(o=>o.n.video);
-  else if(activeCat!=="all") items=items.filter(o=>o.n.cat===activeCat);
-  if(query){ const q=query.toLocaleLowerCase("tr"); items=items.filter(o=>(o.n.title+" "+o.n.desc+" "+o.n.src).toLocaleLowerCase("tr").includes(q)); }
-  $("#feed-title").textContent=activeCat==="all"?"Güncel Akış":CATS[activeCat].label;
-  $("#feed-count").textContent=items.length+" HABER";
+  $("#feed-label").style.display="flex"; const L=I18N[lang];
+  const filtered=getFilteredItems();
+  const leadEntry=filtered.find(o=>o.n.image)||filtered[0];
+  const items=filtered.filter(o=>o!==leadEntry);
+  $("#feed-title").textContent=activeCat==="all"?L.feed:(L.cats[activeCat]||CATS[activeCat].label);
+  $("#feed-count").textContent=items.length+" "+L.news;
   $("#empty").classList.toggle("show", items.length===0);
   $("#grid").innerHTML=items.map((o,k)=>{ const n=o.n, c=CATS[n.cat].color;
     return `<article class="card" style="--cat:${c}; animation-delay:${Math.min(k,12)*45}ms" onclick="openItem(${o.i})">
       ${mediaBlock(n)}
-      <div class="body"><div class="top"><span class="time">${n.video?"▶ VİDEO · ":""}${ago((Date.now()-n.date)/60000)}</span></div>
-        <h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p>
+      <div class="body"><div class="top"><span class="time">${n.video?L.videoLabel:""}${ago((Date.now()-n.date)/60000)}</span></div>
+        <h3>${esc(dispTitle(n))}</h3><p>${esc(dispDesc(n))}</p>
         <div class="src"><span class="logo">${initials(n.src)}</span><b>${esc(n.src)}</b></div></div>
     </article>`; }).join("");
 }
-function renderTicker(){ const b=DATA.slice(0,10).map(n=>`<span>${esc(n.title)}</span>`).join(""); $("#ticker").innerHTML=b+b; }
+
+function renderTicker(){ const b=DATA.slice(0,10).map(n=>`<span>${esc(dispTitle(n))}</span>`).join(""); $("#ticker").innerHTML=b+b; }
 
 /* ===== LIGHTBOX ===== */
 let curLink="";
 function openItem(i){
-  const n=DATA[i], c=CATS[n.cat].color; curLink=n.link;
+  const n=DATA[i], c=CATS[n.cat].color; curLink=n.link; const L=I18N[lang];
   $("#lb").style.setProperty("--cat",c);
   const media=$("#lb-media"); media.querySelectorAll(".lb-fill").forEach(e=>e.remove());
   const fill=document.createElement("div"); fill.className="lb-fill"; fill.style.cssText="position:absolute;inset:0;z-index:1;";
-  if(n.video && n.video.type==="yt"){ fill.innerHTML=`<iframe src="https://www.youtube.com/embed/${n.video.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>VİDEO</span>`; }
-  else if(n.video && n.video.type==="mp4"){ fill.innerHTML=`<video src="${esc(n.video.url)}" controls autoplay playsinline></video>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>VİDEO</span>`; }
-  else if(n.image){ fill.innerHTML=`<img src="${esc(n.image)}" referrerpolicy="no-referrer">`; $("#lb-live").innerHTML=""; }
+  if(n.video && n.video.type==="yt"){ fill.innerHTML=`<iframe src="https://www.youtube.com/embed/${n.video.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen playsinline webkit-playsinline></iframe>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>${L.video}</span>`; }
+  else if(n.video && n.video.type==="mp4"){ fill.innerHTML=`<video src="${esc(safeImg(n.video.url))}" controls autoplay playsinline webkit-playsinline preload="metadata"></video>`; $("#lb-live").innerHTML=`<span class="pill" style="--cat:${c}"><span class="d" style="background:#06121f"></span>${L.video}</span>`; }
+  else if(n.image){ const s=safeImg(n.image); const p=imgProxy(s); fill.innerHTML=`<img src="${esc(s)}" data-fb="${esc(p)}" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.style.display='none';}">`; $("#lb-live").innerHTML=""; }
   else { fill.innerHTML=fbScene(n); $("#lb-live").innerHTML=""; }
   media.insertBefore(fill, media.firstChild);
-  $("#lb-title").textContent=n.title; $("#lb-desc").textContent=n.desc||"Ayrıntılar için kaynaktaki habere gidin.";
-  $("#lb-meta").innerHTML=`<span class="logo" style="background:${c}">${initials(n.src)}</span><b style="color:var(--fg-dim)">${esc(n.src)}</b><span>·</span><span>${CATS[n.cat].label}</span><span>·</span><span>${ago((Date.now()-n.date)/60000)}</span>`;
+  $("#lb-title").textContent=dispTitle(n); $("#lb-desc").textContent=dispDesc(n)||L.detailsAtSource;
+  $("#lb-meta").innerHTML=`<span class="logo" style="background:${c}">${initials(n.src)}</span><b style="color:var(--fg-dim)">${esc(n.src)}</b><span>·</span><span>${L.cats[n.cat]||CATS[n.cat].label}</span><span>·</span><span>${ago((Date.now()-n.date)/60000)}</span>`;
   $("#lb-go").style.display=n.link?"inline-flex":"none";
   $("#lb").classList.add("open"); document.body.style.overflow="hidden";
 }
@@ -478,11 +616,13 @@ $("#lb-go").onclick=()=>{ if(curLink) window.open(curLink,"_blank","noopener"); 
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeLb(); });
 
 /* ===== SAAT / ARAMA ===== */
-function tick(){ const now=new Date(); $("#clock-time").textContent=now.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); $("#clock-date").textContent=now.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"}); }
-$("#search").addEventListener("input",e=>{ query=e.target.value.trim(); if(DATA.length) renderFeed(); });
+function tick(){ const now=new Date(); const loc=I18N[lang].locale; $("#clock-time").textContent=now.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",second:"2-digit"}); $("#clock-date").textContent=now.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"}); }
+$("#search").addEventListener("input",e=>{ query=e.target.value.trim(); if(DATA.length){ renderLead(); renderFeed(); } });
+$("#lang-tr").addEventListener("click",()=>setLang("tr"));
+$("#lang-en").addEventListener("click",()=>setLang("en"));
 
 /* BAŞLAT */
-renderChips(); tick(); setInterval(tick,1000); loadAll();
+applyI18n(); renderChips(); tick(); setInterval(tick,1000); loadAll();
 </script>
 </body>
 </html>
