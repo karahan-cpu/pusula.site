@@ -203,8 +203,30 @@
   .foot-src{ font-size:12px; color:var(--fg-faint); font-family:"Geist Mono",monospace; line-height:1.9; text-align:right; }
   .foot-src b{ color:var(--fg-dim); display:block; margin-bottom:6px; letter-spacing:.1em; text-transform:uppercase; font-size:10.5px; }
 
-  @media (max-width:880px){ .lead{ grid-template-columns:1fr; } .grid{ grid-template-columns:repeat(2,1fr); } .clock{ display:none; } }
-  @media (max-width:600px){ .grid{ grid-template-columns:1fr; } .brand h1{ font-size:24px; } .search{ min-width:0; flex:1; } .lead__main h3{ font-size:21px; } .lb__body h3{ font-size:20px; } }
+  @media (max-width:880px){
+    .lead{ grid-template-columns:1fr; gap:18px; }
+    .grid{ grid-template-columns:repeat(2,1fr); }
+    .clock{ display:none; }
+    .lead__main h3{ font-size:24px; }
+    .lead__main .lead-body{ padding:20px 22px; }
+    .mini{ align-items:flex-start; gap:14px; padding-bottom:14px; }
+    .mini .thumb{ width:128px; aspect-ratio:16/10; }
+    .mini h4{ font-size:15px; -webkit-line-clamp:3; line-clamp:3; }
+    .mini .meta{ margin-top:6px; }
+  }
+  @media (max-width:600px){
+    .grid{ grid-template-columns:1fr; }
+    .brand h1{ font-size:24px; }
+    .search{ min-width:0; flex:1; }
+    .lead__main h3{ font-size:20px; margin:6px 0 8px; }
+    .lead__main .lead-body{ padding:18px 18px; }
+    .lead__main p{ font-size:13px; -webkit-line-clamp:1; line-clamp:1; }
+    .lb__body h3{ font-size:20px; }
+    main{ padding:18px 16px 50px; }
+    .mini{ gap:12px; }
+    .mini .thumb{ width:108px; }
+    .mini h4{ font-size:14.5px; -webkit-line-clamp:2; line-clamp:2; }
+  }
 </style>
 </head>
 <body>
@@ -285,7 +307,8 @@
 /* ===================================================================
    KAYNAKLAR  —  buraya yeni RSS ekleyebilir / çıkarabilirsiniz
    =================================================================== */
-/* Birincil kaynaklar — sayfa açılışında çekilir */
+/* Tüm RSS kaynakları — hepsi sayfa açılışında çekilir.
+   `paged=2/3` paginasyonu ile her feed'den 3 sayfaya kadar haber alınır. */
 const FEEDS = [
   { url:"https://feeds.feedburner.com/gcaptain",       name:"gCaptain" },
   { url:"https://splash247.com/feed/",                 name:"Splash247" },
@@ -295,11 +318,10 @@ const FEEDS = [
   { url:"https://lloydslist.com/rss/news",             name:"Lloyd's List" },
   { url:"https://safety4sea.com/feed/",                name:"Safety4Sea" },
   { url:"https://www.marinelink.com/rss/news",         name:"MarineLink" },
-];
-
-/* İkincil kaynaklar — kullanıcı aşağı kaydırdığında arka planda çekilir
-   ve mevcut listeye EKLENİR (önden gelen sıralama bozulmaz). */
-const SECONDARY_FEEDS = [
+  // Yat & Marina özel kaynakları (Boat International ve Superyacht Times public RSS sunmuyor)
+  { url:"https://www.yachtingworld.com/feed",          name:"Yachting World",     forceCat:"yat" },
+  { url:"https://www.yachtsinternational.com/feed/",   name:"Yachts International", forceCat:"yat" },
+  // Ek kaynaklar — eskiden lazy yüklenirdi, şimdi de açılışta
   { url:"https://www.hellenicshippingnews.com/feed/",  name:"Hellenic Shipping" },
   { url:"https://container-news.com/feed/",            name:"Container News" },
   { url:"https://www.porttechnology.org/feed/",        name:"Port Technology" },
@@ -310,6 +332,7 @@ const SECONDARY_FEEDS = [
   { url:"https://www.ship-technology.com/feed/",       name:"Ship Tech" },
   { url:"https://www.workboat.com/rss/news.xml",       name:"WorkBoat" },
 ];
+const SECONDARY_FEEDS = []; // artık kullanılmıyor (geriye uyumluluk için bırakıldı)
 
 /* API kaynakları — şu an kapalı. Kendi key'inizi ekleyince aktif olur.
    (The Guardian ve Cruise Industry News alakasız haber çok ürettiği için çıkarıldı.) */
@@ -342,11 +365,16 @@ const PROXIES = [
 
 /* ===== KATEGORİLER ===== */
 const CATS = {
-  all:{label:"Tümü",color:"#46cfc1"}, gemicilik:{label:"Gemicilik",color:"#46cfc1"},
-  liman:{label:"Limanlar",color:"#f4b34a"}, navlun:{label:"Navlun & Lojistik",color:"#7aa7ff"},
-  guvenlik:{label:"Güvenlik",color:"#ff5b5b"}, cevre:{label:"Yeşil Denizcilik",color:"#6fe39a"},
-  teknoloji:{label:"Teknoloji",color:"#c98bff"}, ticaret:{label:"Deniz Ticareti",color:"#f08a4b"},
-  yat:{label:"Yat & Marina",color:"#56d0ea"}, video:{label:"Video",color:"#ff8fb0"},
+  all:{label:"Tümü",color:"#46cfc1"},
+  gemicilik:{label:"Gemicilik",color:"#46cfc1"},
+  yat:{label:"Yat & Marina",color:"#56d0ea"},
+  liman:{label:"Limanlar",color:"#f4b34a"},
+  navlun:{label:"Navlun & Lojistik",color:"#7aa7ff"},
+  guvenlik:{label:"Güvenlik",color:"#ff5b5b"},
+  cevre:{label:"Yeşil Denizcilik",color:"#6fe39a"},
+  teknoloji:{label:"Teknoloji",color:"#c98bff"},
+  ticaret:{label:"Deniz Ticareti",color:"#f08a4b"},
+  video:{label:"Video",color:"#ff8fb0"},
 };
 const RULES = [
   ["guvenlik",["pirac","attack","houthi","security","cyber","collision","accident","sink","sank","casualt","fire","rescue","detain","sanction","missile","drone strike","arrest","seiz"]],
@@ -752,89 +780,170 @@ function parseFeed(xml, feed){
     const video=getVideo(it);
     let image=getImage(it);
     if(!image && video && video.type==="yt") image="https://i.ytimg.com/vi/"+video.id+"/hqdefault.jpg";
-    const cat=feed.yt ? categorize(title+" "+desc) : categorize(title+" "+desc);
+    const cat = feed.forceCat || categorize(title+" "+desc);
     out.push({ title, link:link.trim(), desc, date:isNaN(date)?new Date():date, image, video, src:feed.name, cat });
   }
   return out;
 }
 
+/* ===== ÖNBELLEK (localStorage) =====
+   Son ziyaretin DATA'sını saklayıp bir sonraki açılışta ANLIK gösterir.
+   Arka planda taze veri çekilir, yeni öğeler sonuna eklenir. */
+const CACHE_KEY = "pusula-data-cache-v1";
+function loadCache(){
+  try{
+    const raw=localStorage.getItem(CACHE_KEY); if(!raw) return null;
+    const c=JSON.parse(raw); if(!c || !Array.isArray(c.items)) return null;
+    c.items.forEach(i=>{ i.date=new Date(i.date); });
+    return c.items;
+  }catch(e){ return null; }
+}
+function saveCache(items){
+  try{
+    // Hafif sürüm — body/full alanlarını dahil etme, en fazla 300 öğe
+    const slim=items.slice(0,300).map(i=>({
+      title:i.title, link:i.link, desc:i.desc, date:i.date.toISOString?i.date.toISOString():i.date,
+      image:i.image, video:i.video||null, src:i.src, cat:i.cat,
+      titleTr:i.titleTr||"", descTr:i.descTr||""
+    }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts:Date.now(), items:slim }));
+  }catch(e){ /* QuotaExceeded vs. */ }
+}
+
 async function loadAll(){
   const L0=I18N[lang];
   const totalSources = FEEDS.length+YT_FEEDS.length+API_SOURCES.length;
-  setStatus(false, `<span class="spin"></span> ${L0.fetching(totalSources)}`);
   const feeds=[...FEEDS, ...YT_FEEDS];
+
+  // 1) ÖNBELLEK varsa anlık göster — sayfa bekleme olmadan açılır
+  const cached=loadCache();
+  if(cached && cached.length){
+    cached.forEach(n=>{ n._score=importance(n); });
+    DATA=cached;
+    renderTicker(); renderLead(); renderFeed();
+    setStatus(false, `<span class="spin"></span> Yeni haberler kontrol ediliyor…`);
+  } else {
+    setStatus(false, `<span class="spin"></span> ${L0.fetching(totalSources)}`);
+  }
+
+  // 2) Taze veriyi arka planda çek
   let okCount=0, done=0;
   const buckets=[];
-
-  // RSS akışları
   const rssPromises=feeds.map(async f=>{
     let items=[];
     try{ const t=await fetchText(f.url); if(t) items=parseFeed(t,f); }catch(e){}
     done++;
     if(items.length){ okCount++; buckets.push(items); }
-    const L=I18N[lang];
-    if(done<totalSources){
+    if(!cached && done<totalSources){
       setStatus(false, `<span class="spin"></span> ${done}/${totalSources}…`);
     }
   });
-  // JSON API'ler (Guardian, NewsAPI, NYT)
   const apiPromises=API_SOURCES.map(async s=>{
     let items=[];
     try{ items=await fetchAPISource(s); }catch(e){}
     done++;
     if(items.length){ okCount++; buckets.push(items); }
-    const L=I18N[lang];
-    if(done<totalSources){
+    if(!cached && done<totalSources){
       setStatus(false, `<span class="spin"></span> ${done}/${totalSources}…`);
     }
   });
   await Promise.allSettled([...rssPromises, ...apiPromises]);
 
-  // Tüm feedler bittikten sonra tekilleştir, ÖNEM SKORUNA göre sırala
-  const seen=new Set();
-  const items=[];
+  // 3) Tekilleştir + skorla
+  const allFresh=[];
+  const dedup=new Set();
   for(const b of buckets){
     for(const i of b){
       const k=(i.title||"").toLowerCase().slice(0,60);
-      if(!seen.has(k)){ seen.add(k); items.push(i); }
+      if(!dedup.has(k)){ dedup.add(k); allFresh.push(i); }
     }
   }
-  items.forEach(n=>{ n._score=importance(n); });
-  items.sort((a,b)=>{
+  allFresh.forEach(n=>{ n._score=importance(n); });
+  allFresh.sort((a,b)=>{
     const ds=b._score - a._score;
-    if(Math.abs(ds)>10) return ds;        // skor farkı belirgin → önemli üste
-    return b.date - a.date;                // benzer skorlarda yeni olan öne
+    if(Math.abs(ds)>10) return ds;
+    return b.date - a.date;
   });
 
   const L=I18N[lang];
-  if(!items.length){
+
+  // 4) İki ana yol: cache varsa MERGE, yoksa FİRST RENDER
+  if(cached && cached.length){
+    // Cache vardı — taze öğeleri DATA'nın sonuna ekle, görünür kartlara dokunma
+    const dataSeen=new Set(DATA.map(i=>(i.title||"").toLowerCase().slice(0,60)));
+    const newOnes=allFresh.filter(i=>{
+      const k=(i.title||"").toLowerCase().slice(0,60);
+      if(dataSeen.has(k)) return false; dataSeen.add(k); return true;
+    });
+    if(newOnes.length){
+      DATA.push(...newOnes);
+      if(lang==="tr") translateBatch(DATA); // arka planda sessiz çeviri
+    }
+    const vids=DATA.filter(i=>i.video).length;
+    const time=new Date().toLocaleTimeString(L.locale,{hour:"2-digit",minute:"2-digit"});
+    setStatus(false, `${L.statusOk(okCount,totalSources,DATA.length,vids,time)} <button onclick="loadAll()">${L.refresh}</button>`);
+    saveCache(DATA);
+    upgradeImagesForBadSources();
+    loadMorePagesInBackground();
+    return;
+  }
+
+  // İlk ziyaret (cache yok) — sıfırdan render
+  if(!allFresh.length){
     setStatus(true, `${L.statusErr} <button onclick="loadAll()">${L.retry}</button>`);
     return;
   }
-  DATA=items;
-  const vids=items.filter(i=>i.video).length;
+  DATA=allFresh;
+  const vids=allFresh.filter(i=>i.video).length;
   const time=new Date().toLocaleTimeString(L.locale,{hour:"2-digit",minute:"2-digit"});
-
-  // TR modunda SADECE ilk görünür batch'i (manşet+ticker+ilk sayfa) çevirip
-  // render et. Geri kalan haberler arka planda sessizce çevrilir; kullanıcı
-  // aşağı kaydırdığında zaten Türkçe gelirler. Toplam bekleme ~2-3 sn.
   if(lang==="tr"){
     const firstBatchSize=Math.max(FEED_PAGE+5, 16);
-    const firstBatch=DATA.slice(0, firstBatchSize);
     setStatus(false, `<span class="spin"></span> ${L.translating}…`);
-    await translateBatch(firstBatch);
+    await translateBatch(DATA.slice(0, firstBatchSize));
   }
-
-  setStatus(false, `${L.statusOk(okCount,totalSources,items.length,vids,time)} <button onclick="loadAll()">${L.refresh}</button>`);
+  setStatus(false, `${L.statusOk(okCount,totalSources,allFresh.length,vids,time)} <button onclick="loadAll()">${L.refresh}</button>`);
   renderTicker(); renderLead(); renderFeed();
 
-  // Geri kalan haberler arka planda — DOM güncellemesi yok, sadece n.titleTr/descTr doluyor;
-  // kullanıcı aşağı kaydırıp yeni kartlar render edildiğinde zaten Türkçe gelirler.
-  if(lang==="tr"){
-    translateBatch(DATA); // ilk batch'i atlar (filter)
-  }
-
+  // Geri kalan haberler arka planda — DOM güncellemesi yok
+  if(lang==="tr"){ translateBatch(DATA); }
+  saveCache(DATA);
   upgradeImagesForBadSources();
+  loadMorePagesInBackground();
+}
+
+/* ===== ARKA PLAN PAGINASYONU =====
+   Hızlı açılışı bozmamak için sayfa 2-3 render sonrası sessizce çekilir.
+   Yeni öğeler DATA'nın sonuna eklenir; kullanıcı kaydırdıkça doğal şekilde görünür. */
+let pagesLoaded=false;
+async function loadMorePagesInBackground(){
+  if(pagesLoaded) return; pagesLoaded=true;
+  const seen=new Set(DATA.map(i=>(i.title||"").toLowerCase().slice(0,60)));
+  const fresh=[];
+  await Promise.allSettled(FEEDS.map(async f=>{
+    const sep=f.url.includes("?") ? "&" : "?";
+    for(const p of [2,3]){
+      const t=await fetchText(`${f.url}${sep}paged=${p}`);
+      if(!t) break;
+      const parsed=parseFeed(t,f);
+      let added=0;
+      for(const it of parsed){
+        const k=(it.title||"").toLowerCase().slice(0,60);
+        if(!seen.has(k)){ seen.add(k); fresh.push(it); added++; }
+      }
+      if(added<3) break; // paginasyon desteklenmiyor
+    }
+  }));
+  if(!fresh.length) return;
+  fresh.forEach(n=>{ n._score=importance(n); });
+  fresh.sort((a,b)=>{
+    const ds=b._score - a._score;
+    if(Math.abs(ds)>10) return ds;
+    return b.date - a.date;
+  });
+  DATA.push(...fresh);
+  if(lang==="tr") translateBatch(DATA); // arka plan çevirisi
+  saveCache(DATA); // güncellenmiş veriyi bir sonraki ziyarete kaydet
+  // Sayfa render'ını bozma — kullanıcı sentinel'e ulaşınca renderFeed yeni öğeleri zaten görür
 }
 
 /* ===== İKİNCİL KAYNAKLARI LAZY LOAD =====
@@ -988,10 +1097,6 @@ function observeSentinel(){
     if(entries[0].isIntersecting){
       feedLimit+=FEED_PAGE;
       renderFeed();
-      // Kullanıcı 1. sayfayı geçtiyse ikincil kaynakları arka planda çek
-      if(!secondaryLoaded && feedLimit>=FEED_PAGE){
-        loadSecondaryFeeds();
-      }
     }
   }, { rootMargin: "400px 0px" });
   feedObserver.observe(s);
